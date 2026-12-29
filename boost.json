@@ -1,0 +1,22 @@
+{
+    "agents": [
+        "claude_code",
+        "codex",
+        "copilot",
+        "cursor",
+        "antigravity",
+        "zed",
+        "opencode"
+    ],
+    "cloud": false,
+    "guidelines": true,
+    "mcp": true,
+    "nightwatch": false,
+    "sail": false,
+    "skills": [
+        "infer-conventions",
+        "frontend-design",
+        "splite-plan-to-stages",
+        "web-design-guidelines"
+    ]
+}
