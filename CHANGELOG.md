@@ -2,7 +2,7 @@
 
 All notable changes to `mix-pixel` will be documented in this file.
 
-## Unreleased
+## v1.0.0 - 2026-12-29
 
 ### Added
 - Provider-independent Core with string-backed enums (`Driver`, `ConversionEvent`, `EventSource`, `DeliveryMethod`, `DeliveryStatus`), immutable DTOs, `CustomEvent`, `IdentityHash`, `IdentityHasher`, `SafeJsonEncoder`, and `CoreDispatcher`.

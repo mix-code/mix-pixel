@@ -1,6 +1,6 @@
 {
     "name": "mix-code/mix-pixel",
-    "description": "This is my package mix-pixel",
+    "description": "Type-safe, provider-independent Laravel conversion tracking package with Facebook (Meta) and TikTok drivers.",
     "keywords": [
         "MixCode",
         "laravel",
