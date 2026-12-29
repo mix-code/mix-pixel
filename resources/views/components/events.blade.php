@@ -1,0 +1,3 @@
+@if ($events !== '')
+{!! $events !!}
+@endif
