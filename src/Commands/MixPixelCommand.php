@@ -1,12 +1,12 @@
 <?php
 
-namespace VendorName\Skeleton\Commands;
+namespace MixCode\MixPixel\Commands;
 
 use Illuminate\Console\Command;
 
-class SkeletonCommand extends Command
+class MixPixelCommand extends Command
 {
-    public $signature = 'skeleton';
+    public $signature = 'mix-pixel';
 
     public $description = 'My command';
 
