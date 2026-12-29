@@ -15,6 +15,7 @@ Centralized configuration for `mix-code/mix-pixel`, published to `config/mix-pix
 - `auto_page_view.enabled` (`bool`, env `MIX_PIXEL_AUTO_PAGE_VIEW`, default `true`)
 - `auto_page_view.delivery` (`list<string>`, default `['browser', 'server']`)
 - `identity.auto_resolve_authenticated_user` (`bool`, env `MIX_PIXEL_AUTO_IDENTIFY_USER`, default `true`)
+- `identity.auto_resolve_request_context` (`bool`, env `MIX_PIXEL_AUTO_REQUEST_CONTEXT`, default `true`)
 - `identity.guard` (`?string`, env `MIX_PIXEL_AUTH_GUARD`, default `null`)
 - `identity.email_attribute` (`string`, default `'email'`)
 - `deferred.session_key` (`string`, default `'mix_pixel.deferred_events'`)

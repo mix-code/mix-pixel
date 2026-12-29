@@ -246,3 +246,74 @@ it('still strips authenticated user PII from deferred browser session flash stor
     $html = (string) followingRedirects()->post('/defer-auth')->assertOk()->getContent();
     expect($html)->not->toContain('session-secret@example.com');
 });
+
+it('automatically resolves request context (IP, user agent, _fbp, _fbc, _ttp, ttclid) and lets explicit values override', function () {
+    Http::fake([
+        'https://graph.facebook.com/*' => Http::response(['events_received' => 1], 200),
+        'https://business-api.tiktok.com/*' => Http::response(['code' => 0, 'message' => 'OK'], 200),
+    ]);
+
+    $request = Illuminate\Http\Request::create(
+        uri: '/checkout?ttclid=tt_click_auto',
+        method: 'GET',
+        cookies: [
+            '_fbp' => 'fb.1.100.auto',
+            '_fbc' => 'fb.1.100.click',
+            '_ttp' => 'ttp_auto_cookie',
+        ],
+        server: [
+            'REMOTE_ADDR' => '203.0.113.42',
+            'HTTP_USER_AGENT' => 'MixPixelTestAgent/2.0',
+        ],
+    );
+
+    app()->instance('request', $request);
+
+    // 1. Automatic fetch with no explicit CustomerData
+    MixPixel::track(ConversionEvent::ViewContent)
+        ->eventId('ctx-auto-1')
+        ->dispatch();
+
+    Http::assertSent(fn (Request $r): bool => str_contains($r->url(), 'graph.facebook.com')
+        && ($r->data()['data'][0]['event_id'] ?? null) === 'ctx-auto-1'
+        && ($r->data()['data'][0]['user_data']['client_ip_address'] ?? null) === '203.0.113.42'
+        && ($r->data()['data'][0]['user_data']['client_user_agent'] ?? null) === 'MixPixelTestAgent/2.0'
+        && ($r->data()['data'][0]['user_data']['fbp'] ?? null) === 'fb.1.100.auto'
+        && ($r->data()['data'][0]['user_data']['fbc'] ?? null) === 'fb.1.100.click');
+
+    Http::assertSent(fn (Request $r): bool => str_contains($r->url(), 'business-api.tiktok.com')
+        && ($r->data()['data'][0]['event_id'] ?? null) === 'ctx-auto-1'
+        && ($r->data()['data'][0]['user']['ip'] ?? null) === '203.0.113.42'
+        && ($r->data()['data'][0]['user']['user_agent'] ?? null) === 'MixPixelTestAgent/2.0'
+        && ($r->data()['data'][0]['user']['ttp'] ?? null) === 'ttp_auto_cookie'
+        && ($r->data()['data'][0]['user']['ttclid'] ?? null) === 'tt_click_auto');
+
+    // 2. Explicit override keeps overridden field and auto-fills remaining ones
+    MixPixel::track(ConversionEvent::Lead)
+        ->eventId('ctx-override-1')
+        ->customer(new CustomerData(
+            clientIpAddress: '198.51.100.7',
+            fbp: 'fb.1.override',
+        ))
+        ->dispatch();
+
+    Http::assertSent(fn (Request $r): bool => str_contains($r->url(), 'graph.facebook.com')
+        && ($r->data()['data'][0]['event_id'] ?? null) === 'ctx-override-1'
+        && ($r->data()['data'][0]['user_data']['client_ip_address'] ?? null) === '198.51.100.7'
+        && ($r->data()['data'][0]['user_data']['client_user_agent'] ?? null) === 'MixPixelTestAgent/2.0'
+        && ($r->data()['data'][0]['user_data']['fbp'] ?? null) === 'fb.1.override'
+        && ($r->data()['data'][0]['user_data']['fbc'] ?? null) === 'fb.1.100.click');
+
+    // 3. Opt-out disables automatic request context enrichment
+    config()->set('mix-pixel.identity.auto_resolve_request_context', false);
+
+    MixPixel::track(ConversionEvent::Lead)
+        ->eventId('ctx-optout-1')
+        ->for(Driver::Facebook)
+        ->toServer()
+        ->dispatch();
+
+    Http::assertSent(fn (Request $r): bool => ($r->data()['data'][0]['event_id'] ?? null) === 'ctx-optout-1'
+        && ! isset($r->data()['data'][0]['user_data']['client_ip_address'])
+        && ! isset($r->data()['data'][0]['user_data']['fbp']));
+});

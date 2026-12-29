@@ -62,16 +62,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Authenticated User Identity Enrichment
+    | Authenticated User & Request Context Enrichment
     |--------------------------------------------------------------------------
     |
     | Automatically fills missing `email` (hashed as em/email) and `externalId`
-    | (hashed as external_id) from the authenticated Laravel user. Explicit
-    | CustomerData fields always take precedence.
+    | (hashed as external_id) from the authenticated Laravel user, plus request
+    | context (IP, user agent, _fbp, _fbc, _ttp, ttclid). Explicit CustomerData
+    | fields always take precedence.
     |
     */
     'identity' => [
         'auto_resolve_authenticated_user' => (bool) env('MIX_PIXEL_AUTO_IDENTIFY_USER', true),
+        'auto_resolve_request_context' => (bool) env('MIX_PIXEL_AUTO_REQUEST_CONTEXT', true),
         'guard' => env('MIX_PIXEL_AUTH_GUARD'),
         'email_attribute' => 'email',
     ],

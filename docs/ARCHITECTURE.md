@@ -31,7 +31,6 @@
 - `src/Laravel/` - `ConfigRepositoryAdapter`, `SessionDeferredEventStore`, `BrowserScriptRenderer`, `RestoreDeferredConversions`, Blade components, `LaravelServerDeliveryTransport`, `SendServerConversionJob`, and events (`ConversionDispatched`, `ServerDeliveryCompleted`, `ServerDeliveryFailed`).
 - `src/Testing/` - `FakeConversionTracker` and `RecordedConversion`.
 - `phpstan.neon.dist` - Larastan level 5 configuration covering `src` and `config` (`configDirectories: [config]`).
-- `.github/workflows/run-tests.yml` - CI matrix aligned with PHP `8.4`/`8.5` and Laravel `12.*`/`13.*`.
 
 ## What it touches
 - `spatie/laravel-package-tools` for package discovery, config merging/publishing, and view loading.

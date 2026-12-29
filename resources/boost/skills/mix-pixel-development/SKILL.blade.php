@@ -56,12 +56,7 @@ $report = MixPixel::track(ConversionEvent::Purchase, value: 1200.00, currency: '
     ->customer(new CustomerData(
         email: $order->email,
         phone: $order->phone,
-        clientIpAddress: request()->ip(),
-        clientUserAgent: request()->userAgent(),
-        fbp: request()->cookie('_fbp'),
-        fbc: request()->cookie('_fbc'),
-        ttp: request()->cookie('_ttp'),
-        ttclid: request()->query('ttclid'),
+        // IP, user agent, _fbp, _fbc, _ttp, ttclid are auto-fetched unless overridden.
     ))
     ->deferBrowser()
     ->toServer()

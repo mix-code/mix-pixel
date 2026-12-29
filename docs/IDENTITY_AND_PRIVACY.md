@@ -34,5 +34,6 @@ Describes how `mix-code/mix-pixel` represents customer identity fields, handles 
 - `tests/Unit/Core/ConversionPayloadSerializationTest.php` - Verifies `forDeferredBrowser()` strips `customer` PII without mutating the original payload.
 
 ## Notes
-- When `mix-pixel.identity.auto_resolve_authenticated_user` is enabled (default `true`), `AuthenticatedUserCustomerResolver` automatically fills missing `email` (`em`/`email`) and `externalId` (`external_id`) from the authenticated Laravel user. Explicit `CustomerData` values always take precedence, and deferred browser flash storage continues to strip `customer` to `null`.
+- When `mix-pixel.identity.auto_resolve_authenticated_user` is enabled (default `true`), `AuthenticatedUserCustomerResolver` automatically fills missing `email` (`em`/`email`) and `externalId` (`external_id`) from the authenticated Laravel user.
+- When `mix-pixel.identity.auto_resolve_request_context` is enabled (default `true`), `AuthenticatedUserCustomerResolver` also automatically fills missing `clientIpAddress`, `clientUserAgent`, `fbp` (`_fbp` cookie), `fbc` (`_fbc` cookie), `ttp` (`_ttp` cookie), and `ttclid` (`ttclid` query param) from the current request. Explicit `CustomerData` values always take precedence, and deferred browser flash storage continues to strip `customer` to `null`.
 - Never log raw email, phone, names, addresses, access tokens, or full identity payloads.

@@ -1,5 +1,10 @@
 # MixPixel
 
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/mix-code/mix-pixel.svg?style=flat-square)](https://packagist.org/packages/mix-code/mix-pixel)
+[![Total Downloads](https://img.shields.io/packagist/dt/mix-code/mix-pixel.svg?style=flat-square)](https://packagist.org/packages/mix-code/mix-pixel)
+[![PHP Version Require](https://img.shields.io/packagist/dependency-v/mix-code/mix-pixel/php.svg?style=flat-square)](https://packagist.org/packages/mix-code/mix-pixel)
+[![License](https://img.shields.io/packagist/l/mix-code/mix-pixel.svg?style=flat-square)](LICENSE.md)
+
 A type-safe, provider-independent Laravel conversion tracking package by MixCode shipping a Core engine with internal **Facebook (Meta)** and **TikTok** drivers for both browser pixels and server-side conversion APIs.
 
 The package is a stateless tracking and delivery layer with **zero external advertising SDK dependencies** and **zero database tables or migrations**.
@@ -74,6 +79,7 @@ MIX_PIXEL_ENABLED=true
 MIX_PIXEL_DEFAULT_CURRENCY=EGP
 MIX_PIXEL_AUTO_PAGE_VIEW=true
 MIX_PIXEL_AUTO_IDENTIFY_USER=true
+MIX_PIXEL_AUTO_REQUEST_CONTEXT=true
 MIX_PIXEL_AUTH_GUARD=
 MIX_PIXEL_MISSING_SESSION=skip
 
@@ -119,6 +125,7 @@ MIX_PIXEL_TIKTOK_TEST_EVENT_CODE=
 | `auto_page_view.enabled` | `bool` | `true` | Enables opt-out automatic `PageView` with a shared `event_id` across Browser & Server. |
 | `auto_page_view.delivery` | `list<string>` | `['browser', 'server']` | Delivery channels for automatic `PageView`. |
 | `identity.auto_resolve_authenticated_user` | `bool` | `true` | Automatically fills missing `email` (`em`/`email`) and `external_id` from the authenticated user. |
+| `identity.auto_resolve_request_context` | `bool` | `true` | Automatically fills missing `clientIpAddress`, `clientUserAgent`, `_fbp`, `_fbc`, `_ttp`, and `ttclid` from the current request. |
 | `identity.guard` | `?string` | `null` | Optional Auth guard name used for user resolution. |
 | `identity.email_attribute` | `string` | `'email'` | User attribute read for the email address. |
 | `deferred.session_key` | `string` | `'mix_pixel.deferred_events'` | Session flash key used across redirects. |
@@ -203,12 +210,8 @@ $report = MixPixel::track(ConversionEvent::Purchase, value: 1200.00, currency: '
         lastName: $order->last_name,
         country: 'EG',
         externalId: (string) $order->user_id,
-        clientIpAddress: request()->ip(),
-        clientUserAgent: request()->userAgent(),
-        fbp: request()->cookie('_fbp'),
-        fbc: request()->cookie('_fbc'),
-        ttp: request()->cookie('_ttp'),
-        ttclid: request()->query('ttclid'),
+        // Request context (IP, user agent, _fbp, _fbc, _ttp, ttclid) is automatically
+        // fetched from the current request; pass them only to override.
     ))
     ->toBrowser()
     ->toServer()

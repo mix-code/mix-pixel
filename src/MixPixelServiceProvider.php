@@ -85,6 +85,7 @@ class MixPixelServiceProvider extends PackageServiceProvider
         $this->app->singleton(CustomerDataResolver::class, static fn (Application $app): CustomerDataResolver => new AuthenticatedUserCustomerResolver(
             auth: $app->make(AuthFactory::class),
             configuration: $app->make(ConfigRepositoryAdapter::class),
+            container: $app,
         ));
 
         $this->app->singleton(FacebookDriver::class, static function (Application $app): FacebookDriver {

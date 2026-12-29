@@ -2,6 +2,15 @@
 
 All notable changes to `mix-pixel` will be documented in this file.
 
+## v1.3.0 - 2026-12-30
+
+### Added
+- Automatic request-context enrichment in `AuthenticatedUserCustomerResolver` (`MIX_PIXEL_AUTO_REQUEST_CONTEXT=true`): fills missing `clientIpAddress`, `clientUserAgent`, `fbp` (`_fbp`), `fbc` (`_fbc`), `ttp` (`_ttp`), and `ttclid` (`ttclid` query param) from the current HTTP request while letting explicit `CustomerData` values override them.
+- Packagist badges (version, total downloads, PHP version, license) in `README.md`.
+
+### Removed
+- Removed `.github/workflows/` GitHub Actions files and status badges.
+
 ## v1.2.0 - 2026-12-30
 
 ### Added

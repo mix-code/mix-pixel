@@ -153,7 +153,7 @@ final class ConfigRepositoryAdapter implements ConfigurationSource
     }
 
     /**
-     * @return array{auto_resolve_authenticated_user: bool, guard: string|null, email_attribute: string}
+     * @return array{auto_resolve_authenticated_user: bool, auto_resolve_request_context: bool, guard: string|null, email_attribute: string}
      */
     public function identityConfig(): array
     {
@@ -162,6 +162,7 @@ final class ConfigRepositoryAdapter implements ConfigurationSource
 
         return [
             'auto_resolve_authenticated_user' => (bool) $this->config->get('mix-pixel.identity.auto_resolve_authenticated_user', true),
+            'auto_resolve_request_context' => (bool) $this->config->get('mix-pixel.identity.auto_resolve_request_context', true),
             'guard' => is_string($guard) && trim($guard) !== '' ? trim($guard) : null,
             'email_attribute' => is_string($emailAttribute) && trim($emailAttribute) !== '' ? trim($emailAttribute) : 'email',
         ];
