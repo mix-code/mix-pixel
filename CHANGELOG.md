@@ -2,6 +2,16 @@
 
 All notable changes to `mix-pixel` will be documented in this file.
 
+## v1.1.0 - 2026-12-30
+
+### Added
+- Built-in Laravel Boost third-party package guideline (`resources/boost/guidelines/core.blade.php`) with core guardrails, Artisan command cues, and canonical tracking snippet.
+- Built-in Laravel Boost agent skills under `resources/boost/skills/`:
+  - `mix-pixel-development` (with `references/providers-and-mapping.md` covering Meta/TikTok mappings, hashing, HTTP contracts, Test Events, queues, and lifecycle events).
+  - `mix-pixel-testing` (covering `MixPixel::fake()`, `Http::fake()`, `Queue::fake()`, redirect lifecycle, and privacy/XSS safety).
+- `docs/BOOST.md` and Laravel Boost section in `README.md`.
+- `tests/Feature/BoostIntegrationTest.php` verifying guideline rendering, skill discovery, valid FQCN references, and `.gitattributes` packaging safety.
+
 ## v1.0.0 - 2026-12-29
 
 ### Added

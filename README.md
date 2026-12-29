@@ -27,6 +27,7 @@ The package is a stateless tracking and delivery layer with **zero external adve
 - [Extending with Custom Drivers](#extending-with-custom-drivers)
 - [Diagnostics](#diagnostics)
 - [Testing](#testing)
+- [Laravel Boost](#laravel-boost)
 - [Documentation Index](#documentation-index)
 - [License](#license)
 
@@ -473,6 +474,25 @@ vendor/bin/pint --test
 
 ---
 
+## Laravel Boost
+
+This package ships built-in third-party [Laravel Boost](https://laravel.com/docs/boost) guidelines and agent skills under `resources/boost/`:
+
+- **Guideline:** `resources/boost/guidelines/core.blade.php` — concise guardrails, typed API rules, and canonical tracking snippet.
+- **Skills:**
+  - `mix-pixel-development` — configuration, tracking, Meta/TikTok mappings (`references/providers-and-mapping.md`), Blade components, deferred redirects, queues, and custom drivers.
+  - `mix-pixel-testing` — `MixPixel::fake()`, `Http::fake()` (Meta & TikTok `code === 0`), `Queue::fake()`, redirect lifecycle, and privacy/XSS assertions.
+
+When your application uses `laravel/boost`, run:
+
+```bash
+php artisan boost:install
+# or after updating dependencies
+php artisan boost:update
+```
+
+---
+
 ## Documentation Index
 
 - [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md) — Complete v1.0.0 contract and scope
@@ -486,6 +506,7 @@ vendor/bin/pint --test
 - [`docs/QUEUES_AND_RETRIES.md`](docs/QUEUES_AND_RETRIES.md) — Jobs, retries, backoff, and events
 - [`docs/IDENTITY_AND_PRIVACY.md`](docs/IDENTITY_AND_PRIVACY.md) — Hashing, PII minimization, and redaction
 - [`docs/TESTING.md`](docs/TESTING.md) — `FakeConversionTracker` and test suite conventions
+- [`docs/BOOST.md`](docs/BOOST.md) — Laravel Boost third-party guidelines and skills
 
 ---
 
