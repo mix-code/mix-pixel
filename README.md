@@ -72,6 +72,9 @@ All defaults live in `config/mix-pixel.php` as `config:cache`-safe scalar values
 ```dotenv
 MIX_PIXEL_ENABLED=true
 MIX_PIXEL_DEFAULT_CURRENCY=EGP
+MIX_PIXEL_AUTO_PAGE_VIEW=true
+MIX_PIXEL_AUTO_IDENTIFY_USER=true
+MIX_PIXEL_AUTH_GUARD=
 MIX_PIXEL_MISSING_SESSION=skip
 
 # Queue (server delivery is synchronous by default)
@@ -87,7 +90,7 @@ MIX_PIXEL_HTTP_CONNECT_TIMEOUT=5
 MIX_PIXEL_FACEBOOK_ENABLED=true
 MIX_PIXEL_FACEBOOK_API_VERSION=v23.0
 MIX_PIXEL_FACEBOOK_BASE_URL=https://graph.facebook.com
-MIX_PIXEL_FACEBOOK_AUTO_PAGE_VIEW=false
+MIX_PIXEL_FACEBOOK_AUTO_PAGE_VIEW=true
 MIX_PIXEL_FACEBOOK_PIXEL_ID=1234567890
 MIX_PIXEL_FACEBOOK_ACCESS_TOKEN=your-system-user-token
 MIX_PIXEL_FACEBOOK_TEST_EVENTS_ENABLED=false
@@ -97,7 +100,7 @@ MIX_PIXEL_FACEBOOK_TEST_EVENT_CODE=
 MIX_PIXEL_TIKTOK_ENABLED=true
 MIX_PIXEL_TIKTOK_API_VERSION=v1.3
 MIX_PIXEL_TIKTOK_BASE_URL=https://business-api.tiktok.com/open_api
-MIX_PIXEL_TIKTOK_AUTO_PAGE_VIEW=false
+MIX_PIXEL_TIKTOK_AUTO_PAGE_VIEW=true
 MIX_PIXEL_TIKTOK_PIXEL_ID=CXXXXXXXXXXXX
 MIX_PIXEL_TIKTOK_ACCESS_TOKEN=your-tiktok-access-token
 MIX_PIXEL_TIKTOK_TEST_EVENTS_ENABLED=false
@@ -113,6 +116,11 @@ MIX_PIXEL_TIKTOK_TEST_EVENT_CODE=
 | `defaults.delivery` | `list<string>` | `['browser', 'server']` | Default delivery channels resolved into `DeliveryMethod` enum instances. |
 | `defaults.source` | `string` | `'website'` | Default event origin resolved into `EventSource`. |
 | `defaults.currency` | `?string` | `'USD'` | Default ISO currency code (uppercased during resolution). |
+| `auto_page_view.enabled` | `bool` | `true` | Enables opt-out automatic `PageView` with a shared `event_id` across Browser & Server. |
+| `auto_page_view.delivery` | `list<string>` | `['browser', 'server']` | Delivery channels for automatic `PageView`. |
+| `identity.auto_resolve_authenticated_user` | `bool` | `true` | Automatically fills missing `email` (`em`/`email`) and `external_id` from the authenticated user. |
+| `identity.guard` | `?string` | `null` | Optional Auth guard name used for user resolution. |
+| `identity.email_attribute` | `string` | `'email'` | User attribute read for the email address. |
 | `deferred.session_key` | `string` | `'mix_pixel.deferred_events'` | Session flash key used across redirects. |
 | `deferred.max_events` | `int` | `50` | Maximum queued deferred browser events stored in session flash. |
 | `deferred.missing_session` | `'skip'\|'throw'` | `'skip'` | Behavior when `defer()` is called without an attached session. |
@@ -346,6 +354,17 @@ $report->toDiagnosticArray();            // Safe summary with zero secrets/PII
 
 ## Browser Scripts & Deferred Events
 
+Base scripts (`<x-mix-pixel::scripts />`) **only** initialize pixels (`fbq('init', pixelId)` / `ttq.load(pixelId)`) — never bare un-deduplicated `PageView` calls.
+
+### Automatic `PageView` (Opt-Out, Shared `event_id`)
+
+By default, rendering `<x-mix-pixel::events />` automatically dispatches **one** `ConversionEvent::PageView` sharing the **exact same `event_id`** across Browser (`eventID` / `event_id`) and Server (Meta CAPI / TikTok Events API). It skips automatically if you already tracked `ConversionEvent::PageView` manually during the same request.
+
+Opt out at any level:
+- **Globally:** `MIX_PIXEL_AUTO_PAGE_VIEW=false` (or `mix-pixel.auto_page_view.enabled = false`)
+- **Per driver:** `MIX_PIXEL_FACEBOOK_AUTO_PAGE_VIEW=false` / `MIX_PIXEL_TIKTOK_AUTO_PAGE_VIEW=false`
+- **Per request:** `MixPixel::withoutAutoPageView();` (re-enable with `MixPixel::withAutoPageView();`)
+
 Register the explicit middleware alias on web routes where deferred events should be restored. It is **not** globally registered, so stateless/API routes remain unaffected:
 
 ```php
@@ -400,6 +419,7 @@ MixPixel::track(ConversionEvent::Purchase, value: 1200.00, currency: 'EGP')
 ```
 
 - Queued dispatches return `DeliveryStatus::Queued` — **never** `DeliveryStatus::Delivered`.
+- If the resolved Laravel queue connection uses the `sync` driver (e.g., `QUEUE_CONNECTION=sync`), MixPixel executes server delivery inline automatically so transient failures never throw uncaught exceptions into user requests.
 - `SendServerConversionJob` serializes only `payloadData` (array), `driverValue` (string), `destinationName` (string), `tries`, and `backoffSeconds` — never access tokens, SDK objects, or service instances.
 - Fresh `DestinationConfig` credentials are resolved at job execution time, preserving the exact `eventId` across retries.
 - Transient failures (HTTP `429`/5xx, connection timeouts, TikTok rate-limit/5xx codes) throw `TransientDeliveryException` for bounded retry using `queue.tries` and `queue.backoff`.

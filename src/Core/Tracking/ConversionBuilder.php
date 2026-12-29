@@ -4,6 +4,7 @@ namespace MixCode\MixPixel\Core\Tracking;
 
 use Closure;
 use DateTimeImmutable;
+use MixCode\MixPixel\Core\Contracts\CustomerDataResolver;
 use MixCode\MixPixel\Core\Data\ContentItem;
 use MixCode\MixPixel\Core\Data\ConversionPayload;
 use MixCode\MixPixel\Core\Data\CustomerData;
@@ -90,6 +91,7 @@ final class ConversionBuilder
         private readonly Closure $onDefer,
         ?float $value = null,
         ?string $currency = null,
+        private readonly ?CustomerDataResolver $customerResolver = null,
     ) {
         $this->eventIdValue = $generatedEventId;
         $this->occurredAtValue = new DateTimeImmutable;
@@ -380,6 +382,10 @@ final class ConversionBuilder
             array_unshift($deliveryMethods, DeliveryMethod::Browser);
         }
 
+        $customer = $this->customerResolver !== null
+            ? $this->customerResolver->resolve($this->customerData)
+            : $this->customerData;
+
         return new ConversionPayload(
             event: $this->event,
             eventId: $this->eventIdValue,
@@ -395,7 +401,7 @@ final class ConversionBuilder
             orderId: $this->orderIdValue,
             sourceUrl: $this->sourceUrlValue,
             referrer: $this->referrerValue,
-            customer: $this->customerData,
+            customer: $customer,
             customParameters: $this->customParametersMap,
             drivers: $drivers,
             destinations: $this->destinationOverrides,

@@ -10,7 +10,7 @@ use MixCode\MixPixel\Drivers\TikTok\Mapping\TikTokEventMapper;
 use MixCode\MixPixel\Drivers\TikTok\Mapping\TikTokPropertiesMapper;
 
 describe('TikTokBrowserRenderer', function () {
-    it('renders base script with loader guard and optional auto page view', function () {
+    it('renders base script with loader guard and no un-deduplicated page call', function () {
         $renderer = new TikTokBrowserRenderer(new TikTokEventMapper, new TikTokPropertiesMapper);
         $destination = new DestinationConfig(Driver::TikTok, 'default', true, pixelId: 'TT-PIXEL-1', autoPageView: true);
         $noAuto = new DestinationConfig(Driver::TikTok, 'default', true, pixelId: 'TT-PIXEL-1', autoPageView: false);
@@ -19,7 +19,7 @@ describe('TikTokBrowserRenderer', function () {
             ->toContain('__mixPixelTikTokLoaded')
             ->toContain('analytics.tiktok.com')
             ->toContain('w[t].load("TT-PIXEL-1");')
-            ->toContain('ttq.instance("TT-PIXEL-1").page();')
+            ->not->toContain('.page();')
             ->and($renderer->renderBaseScript($noAuto))
             ->not->toContain('.page();');
     });

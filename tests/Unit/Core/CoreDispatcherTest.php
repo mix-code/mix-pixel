@@ -59,6 +59,16 @@ function makeDispatcherConfig(bool $globalEnabled, array $drivers, string $missi
         {
             return ['timeout' => 10, 'connect_timeout' => 5];
         }
+
+        public function isAutoPageViewEnabled(): bool
+        {
+            return true;
+        }
+
+        public function autoPageViewDeliveryMethods(): array
+        {
+            return [DeliveryMethod::Browser, DeliveryMethod::Server];
+        }
     };
 }
 

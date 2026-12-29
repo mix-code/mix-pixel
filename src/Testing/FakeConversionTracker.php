@@ -4,6 +4,7 @@ namespace MixCode\MixPixel\Testing;
 
 use Closure;
 use MixCode\MixPixel\Core\Contracts\ConversionTracker;
+use MixCode\MixPixel\Core\Contracts\CustomerDataResolver;
 use MixCode\MixPixel\Core\Contracts\EventIdGenerator;
 use MixCode\MixPixel\Core\Data\ConversionPayload;
 use MixCode\MixPixel\Core\Data\CustomEvent;
@@ -32,6 +33,7 @@ final class FakeConversionTracker implements ConversionTracker
     public function __construct(
         ?ResolvedDefaults $defaults = null,
         ?EventIdGenerator $eventIdGenerator = null,
+        private readonly ?CustomerDataResolver $customerResolver = null,
     ) {
         $this->defaults = $defaults ?? new ResolvedDefaults(
             drivers: [Driver::Facebook, Driver::TikTok],
@@ -55,6 +57,7 @@ final class FakeConversionTracker implements ConversionTracker
             onDefer: fn (ConversionPayload $payload): DispatchReport => $this->record($payload->withDeliveryMethods([DeliveryMethod::Browser]), true),
             value: $value,
             currency: $currency,
+            customerResolver: $this->customerResolver,
         );
     }
 

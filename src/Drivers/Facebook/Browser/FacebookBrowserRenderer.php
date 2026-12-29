@@ -22,9 +22,6 @@ final class FacebookBrowserRenderer
         }
 
         $pixelId = SafeJsonEncoder::encode($destination->pixelId);
-        $autoPageView = $destination->autoPageView
-            ? "\nfbq('track', 'PageView');"
-            : '';
 
         return <<<HTML
 <script>
@@ -36,7 +33,7 @@ n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', {$pixelId});{$autoPageView}
+fbq('init', {$pixelId});
 </script>
 HTML;
     }

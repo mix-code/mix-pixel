@@ -30,6 +30,8 @@ final class DiagnoseCommand extends Command
         $this->line('Default source: '.$defaults->source->value);
         $this->line('Default currency: '.($defaults->currency ?? '(none)'));
         $this->line('Queue enabled: '.($configuration->isQueueEnabled() ? 'Yes' : 'No'));
+        $this->line('Auto PageView: '.($configuration->isAutoPageViewEnabled() ? 'Enabled' : 'Disabled'));
+        $this->line('Auto-identify authenticated user: '.((bool) config('mix-pixel.identity.auto_resolve_authenticated_user', true) ? 'Yes' : 'No'));
         $this->line('Missing session policy: '.$configuration->missingSessionBehavior());
 
         $rows = [];

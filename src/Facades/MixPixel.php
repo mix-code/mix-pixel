@@ -4,6 +4,7 @@ namespace MixCode\MixPixel\Facades;
 
 use Illuminate\Support\Facades\Facade;
 use MixCode\MixPixel\Core\Contracts\ConversionTracker;
+use MixCode\MixPixel\Core\Contracts\CustomerDataResolver;
 use MixCode\MixPixel\Core\Contracts\DriverContract;
 use MixCode\MixPixel\Core\Contracts\DriverRegistry;
 use MixCode\MixPixel\Core\Data\CustomEvent;
@@ -16,6 +17,8 @@ use MixCode\MixPixel\Testing\FakeConversionTracker;
 
 /**
  * @method static ConversionBuilder track(ConversionEvent|CustomEvent $event, ?float $value = null, ?string $currency = null)
+ * @method static void withoutAutoPageView()
+ * @method static void withAutoPageView()
  * @method static void registerDriver(DriverContract $driver)
  * @method static DriverRegistry registry()
  * @method static BrowserEventCollector browserCollector()
@@ -32,7 +35,14 @@ class MixPixel extends Facade
             ? app(DefaultsResolver::class)->resolve()
             : null;
 
-        $fake = new FakeConversionTracker(defaults: $defaults);
+        $customerResolver = app()->bound(CustomerDataResolver::class)
+            ? app(CustomerDataResolver::class)
+            : null;
+
+        $fake = new FakeConversionTracker(
+            defaults: $defaults,
+            customerResolver: $customerResolver,
+        );
 
         static::swap($fake);
         app()->instance(ConversionTracker::class, $fake);

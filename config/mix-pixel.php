@@ -43,6 +43,41 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Automatic PageView (Opt-Out)
+    |--------------------------------------------------------------------------
+    |
+    | Dispatched once per rendered HTML response via <x-mix-pixel::events />
+    | using a shared event_id across Browser and Server for deduplication.
+    | Set `enabled` to false, toggle per driver, or call
+    | MixPixel::withoutAutoPageView() to opt out.
+    |
+    */
+    'auto_page_view' => [
+        'enabled' => (bool) env('MIX_PIXEL_AUTO_PAGE_VIEW', true),
+        'delivery' => [
+            DeliveryMethod::Browser->value,
+            DeliveryMethod::Server->value,
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authenticated User Identity Enrichment
+    |--------------------------------------------------------------------------
+    |
+    | Automatically fills missing `email` (hashed as em/email) and `externalId`
+    | (hashed as external_id) from the authenticated Laravel user. Explicit
+    | CustomerData fields always take precedence.
+    |
+    */
+    'identity' => [
+        'auto_resolve_authenticated_user' => (bool) env('MIX_PIXEL_AUTO_IDENTIFY_USER', true),
+        'guard' => env('MIX_PIXEL_AUTH_GUARD'),
+        'email_attribute' => 'email',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Deferred Browser Events (Session Flash)
     |--------------------------------------------------------------------------
     |
@@ -93,7 +128,7 @@ return [
             'enabled' => (bool) env('MIX_PIXEL_FACEBOOK_ENABLED', false),
             'api_version' => env('MIX_PIXEL_FACEBOOK_API_VERSION', 'v23.0'),
             'base_url' => env('MIX_PIXEL_FACEBOOK_BASE_URL', 'https://graph.facebook.com'),
-            'auto_page_view' => (bool) env('MIX_PIXEL_FACEBOOK_AUTO_PAGE_VIEW', false),
+            'auto_page_view' => (bool) env('MIX_PIXEL_FACEBOOK_AUTO_PAGE_VIEW', true),
             'default_destination' => 'default',
             'destinations' => [
                 'default' => [
@@ -111,7 +146,7 @@ return [
             'enabled' => (bool) env('MIX_PIXEL_TIKTOK_ENABLED', false),
             'api_version' => env('MIX_PIXEL_TIKTOK_API_VERSION', 'v1.3'),
             'base_url' => env('MIX_PIXEL_TIKTOK_BASE_URL', 'https://business-api.tiktok.com/open_api'),
-            'auto_page_view' => (bool) env('MIX_PIXEL_TIKTOK_AUTO_PAGE_VIEW', false),
+            'auto_page_view' => (bool) env('MIX_PIXEL_TIKTOK_AUTO_PAGE_VIEW', true),
             'default_destination' => 'default',
             'destinations' => [
                 'default' => [

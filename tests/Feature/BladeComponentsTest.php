@@ -11,6 +11,7 @@ use MixCode\MixPixel\Core\Support\SafeJsonEncoder;
 use MixCode\MixPixel\Facades\MixPixel;
 
 it('deduplicates base scripts across multiple events and consumes rendered events once', function () {
+    config()->set('mix-pixel.auto_page_view.enabled', false);
     config()->set('mix-pixel.drivers.facebook', [
         'enabled' => true,
         'default_destination' => 'default',

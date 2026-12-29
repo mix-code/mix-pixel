@@ -3,6 +3,7 @@
 namespace MixCode\MixPixel;
 
 use MixCode\MixPixel\Core\Contracts\ConversionTracker;
+use MixCode\MixPixel\Core\Contracts\CustomerDataResolver;
 use MixCode\MixPixel\Core\Contracts\DriverContract;
 use MixCode\MixPixel\Core\Contracts\DriverRegistry;
 use MixCode\MixPixel\Core\Contracts\EventIdGenerator;
@@ -25,6 +26,7 @@ final class MixPixel implements ConversionTracker
         private readonly BrowserEventCollector $browserCollector,
         private readonly BrowserScriptRenderer $scriptRenderer,
         private readonly EventIdGenerator $eventIdGenerator,
+        private readonly ?CustomerDataResolver $customerResolver = null,
     ) {}
 
     public function track(
@@ -40,7 +42,18 @@ final class MixPixel implements ConversionTracker
             onDefer: fn (ConversionPayload $payload): DispatchReport => $this->dispatcher->defer($payload),
             value: $value,
             currency: $currency,
+            customerResolver: $this->customerResolver,
         );
+    }
+
+    public function withoutAutoPageView(): void
+    {
+        $this->browserCollector->suppressAutoPageView();
+    }
+
+    public function withAutoPageView(): void
+    {
+        $this->browserCollector->enableAutoPageView();
     }
 
     public function registerDriver(DriverContract $driver): void

@@ -11,7 +11,7 @@ Internal TikTok driver supporting TikTok Pixel browser events (`ttq`) and TikTok
   - `enabled` (`bool`)
   - `api_version` (default `'v1.3'`)
   - `base_url` (default `'https://business-api.tiktok.com/open_api'`)
-  - `auto_page_view` (`bool`, default `false`)
+  - `auto_page_view` (`bool`, default `true` — controls unified deduplicated `PageView`, not bare base-script calls)
   - `default_destination` (`string`)
   - `destinations.{name}.{pixel_id, access_token, test_events.{enabled, event_code}}`
 

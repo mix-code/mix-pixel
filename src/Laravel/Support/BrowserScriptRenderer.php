@@ -2,10 +2,19 @@
 
 namespace MixCode\MixPixel\Laravel\Support;
 
+use DateTimeImmutable;
+use Illuminate\Contracts\Container\Container;
 use MixCode\MixPixel\Core\Contracts\BrowserDriver;
 use MixCode\MixPixel\Core\Contracts\ConfigurationSource;
+use MixCode\MixPixel\Core\Contracts\CustomerDataResolver;
 use MixCode\MixPixel\Core\Contracts\DriverRegistry;
+use MixCode\MixPixel\Core\Contracts\EventIdGenerator;
+use MixCode\MixPixel\Core\Data\ConversionPayload;
 use MixCode\MixPixel\Core\Delivery\BrowserEventCollector;
+use MixCode\MixPixel\Core\Delivery\CoreDispatcher;
+use MixCode\MixPixel\Core\Enums\ConversionEvent;
+use MixCode\MixPixel\Core\Enums\EventSource;
+use MixCode\MixPixel\Core\Tracking\DefaultsResolver;
 use MixCode\MixPixel\Core\Tracking\DestinationResolver;
 
 final class BrowserScriptRenderer
@@ -15,6 +24,11 @@ final class BrowserScriptRenderer
         private readonly DriverRegistry $registry,
         private readonly DestinationResolver $destinations,
         private readonly BrowserEventCollector $collector,
+        private readonly ?DefaultsResolver $defaultsResolver = null,
+        private readonly ?CoreDispatcher $dispatcher = null,
+        private readonly ?EventIdGenerator $eventIdGenerator = null,
+        private readonly ?CustomerDataResolver $customerResolver = null,
+        private readonly ?Container $container = null,
     ) {}
 
     public function renderScripts(): string
@@ -58,6 +72,10 @@ final class BrowserScriptRenderer
 
     public function renderEvents(): string
     {
+        if ($this->configuration->isEnabled()) {
+            $this->dispatchAutoPageViewIfEligible();
+        }
+
         $events = $this->collector->consume();
 
         if (! $this->configuration->isEnabled() || $events === []) {
@@ -94,6 +112,69 @@ final class BrowserScriptRenderer
         }
 
         return implode("\n", $output);
+    }
+
+    private function dispatchAutoPageViewIfEligible(): void
+    {
+        if (
+            $this->defaultsResolver === null
+            || $this->dispatcher === null
+            || $this->eventIdGenerator === null
+            || ! $this->configuration->isAutoPageViewEnabled()
+            || $this->collector->isAutoPageViewSuppressed()
+            || $this->collector->hasHandledAutoPageView()
+        ) {
+            return;
+        }
+
+        $this->collector->markAutoPageViewHandled();
+
+        $defaults = $this->defaultsResolver->resolve();
+        $deliveryMethods = $this->configuration->autoPageViewDeliveryMethods();
+
+        if ($deliveryMethods === []) {
+            return;
+        }
+
+        $eligibleDrivers = [];
+
+        foreach ($defaults->drivers as $driver) {
+            $destination = $this->destinations->resolve($driver);
+
+            if ($destination->enabled && $destination->autoPageView) {
+                $eligibleDrivers[] = $driver;
+            }
+        }
+
+        if ($eligibleDrivers === []) {
+            return;
+        }
+
+        $sourceUrl = null;
+        $referrer = null;
+
+        if ($this->container !== null && $this->container->bound('request')) {
+            $request = $this->container->make('request');
+            $sourceUrl = $request->fullUrl();
+            $rawReferrer = $request->headers->get('referer');
+            $referrer = is_string($rawReferrer) && trim($rawReferrer) !== '' ? trim($rawReferrer) : null;
+        }
+
+        $customer = $this->customerResolver?->resolve();
+
+        $payload = new ConversionPayload(
+            event: ConversionEvent::PageView,
+            eventId: $this->eventIdGenerator->generate(),
+            occurredAt: new DateTimeImmutable,
+            source: EventSource::Website,
+            sourceUrl: $sourceUrl,
+            referrer: $referrer,
+            customer: $customer,
+            drivers: $eligibleDrivers,
+            deliveryMethods: $deliveryMethods,
+        );
+
+        $this->dispatcher->dispatch($payload);
     }
 
     /**

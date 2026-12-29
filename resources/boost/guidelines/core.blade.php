@@ -10,6 +10,8 @@
 - Distinguish `DeliveryStatus` outcomes: `Queued`, `Collected`, and `Deferred` are **not** `Delivered`; TikTok server delivery requires HTTP 2xx **and** JSON `code === 0`, and returns `Unsupported` for `EventSource::Other`.
 - Never enable `test_events` in production, and never log, serialize into jobs, or store in session flash raw customer PII or access tokens.
 - Never register the `mix-pixel.restore-deferred` middleware globally; apply it only to stateful `web` routes rendering `<x-mix-pixel::scripts />` and `<x-mix-pixel::events />`.
+- Auto `PageView` is enabled by default with a shared `event_id` across Browser and Server (emitted via `<x-mix-pixel::events />`, never bare base-script calls). Opt out globally (`MIX_PIXEL_AUTO_PAGE_VIEW=false`), per driver (`drivers.*.auto_page_view`), or per request (`MixPixel::withoutAutoPageView()`).
+- When a Laravel user is authenticated, `email` (`em`/`email`) and `external_id` are automatically filled and SHA-256 hashed unless `mix-pixel.identity.auto_resolve_authenticated_user` is `false`; explicit `CustomerData` values always take precedence.
 - Use `{{ $assist->artisanCommand('vendor:publish --tag="mix-pixel-config"') }}` to publish config and `{{ $assist->artisanCommand('mix-pixel:diagnose') }}` to inspect readiness without leaking secrets.
 - Activate `mix-pixel-development` when configuring, implementing, or extending MixPixel tracking, and `mix-pixel-testing` when writing or debugging tests involving MixPixel.
 

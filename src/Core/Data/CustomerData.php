@@ -70,6 +70,27 @@ final readonly class CustomerData
         );
     }
 
+    public function mergeDefaults(self $defaults): self
+    {
+        return new self(
+            email: $this->email ?? $defaults->email,
+            phone: $this->phone ?? $defaults->phone,
+            firstName: $this->firstName ?? $defaults->firstName,
+            lastName: $this->lastName ?? $defaults->lastName,
+            city: $this->city ?? $defaults->city,
+            state: $this->state ?? $defaults->state,
+            postalCode: $this->postalCode ?? $defaults->postalCode,
+            country: $this->country ?? $defaults->country,
+            externalId: $this->externalId ?? $defaults->externalId,
+            clientIpAddress: $this->clientIpAddress ?? $defaults->clientIpAddress,
+            clientUserAgent: $this->clientUserAgent ?? $defaults->clientUserAgent,
+            fbp: $this->fbp ?? $defaults->fbp,
+            fbc: $this->fbc ?? $defaults->fbc,
+            ttp: $this->ttp ?? $defaults->ttp,
+            ttclid: $this->ttclid ?? $defaults->ttclid,
+        );
+    }
+
     /**
      * Safe summary indicating which fields are present without exposing PII values.
      *

@@ -11,7 +11,7 @@ use MixCode\MixPixel\Drivers\Facebook\Mapping\FacebookCustomDataMapper;
 use MixCode\MixPixel\Drivers\Facebook\Mapping\FacebookEventMapper;
 
 describe('FacebookBrowserRenderer', function () {
-    it('renders base pixel script with optional auto PageView', function () {
+    it('renders base pixel script with init only and no un-deduplicated PageView', function () {
         $renderer = new FacebookBrowserRenderer(new FacebookEventMapper, new FacebookCustomDataMapper);
         $withoutPageView = new DestinationConfig(Driver::Facebook, 'default', true, pixelId: '123456', autoPageView: false);
         $withPageView = new DestinationConfig(Driver::Facebook, 'default', true, pixelId: '123456', autoPageView: true);
@@ -22,7 +22,8 @@ describe('FacebookBrowserRenderer', function () {
         expect($htmlOff)->toContain('fbevents.js')
             ->and($htmlOff)->toContain('fbq(\'init\', "123456");')
             ->and($htmlOff)->not->toContain("fbq('track', 'PageView')")
-            ->and($htmlOn)->toContain("fbq('track', 'PageView')");
+            ->and($htmlOn)->toContain('fbq(\'init\', "123456");')
+            ->and($htmlOn)->not->toContain("fbq('track', 'PageView')");
     });
 
     it('uses track/trackCustom for single pixel, trackSingle/trackSingleCustom for multiple, and escapes XSS', function () {

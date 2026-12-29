@@ -52,12 +52,14 @@ Inline browser payloads are encoded via `MixCode\MixPixel\Core\Support\SafeJsonE
 
 ## Browser Script Behavior
 
-- **Facebook:** Loads `fbevents.js` once per page; uses `fbq('track'|'trackCustom', ..., {eventID})` for one pixel and `fbq('trackSingle'|'trackSingleCustom', pixelId, ..., {eventID})` when multiple pixels are enabled.
-- **TikTok:** Loads `analytics.tiktok.com` once per page with a loader guard; calls `ttq.load(pixelId)` once per unique pixel and `ttq.instance(pixelId).track(eventName, properties, {event_id})`.
+- **Facebook:** Loads `fbevents.js` once per page with `fbq('init', pixelId)` only (no bare `fbq('track', 'PageView')`). Uses `fbq('track'|'trackCustom', ..., {eventID})` for one pixel and `fbq('trackSingle'|'trackSingleCustom', pixelId, ..., {eventID})` when multiple pixels are enabled.
+- **TikTok:** Loads `analytics.tiktok.com` once per page with a loader guard and `ttq.load(pixelId)` only (no bare `ttq.instance(...).page()`). Emits `ttq.instance(pixelId).track(eventName, properties, {event_id})`.
+- **Auto `PageView`:** Dispatched once during `<x-mix-pixel::events />` with a shared `event_id` across Browser and Server (skipped automatically if `ConversionEvent::PageView` was already tracked manually). Opt out via `mix-pixel.auto_page_view.enabled = false`, per-driver `auto_page_view = false`, or `MixPixel::withoutAutoPageView()`.
+- **Authenticated User Identity:** `MixCode\MixPixel\Laravel\Support\AuthenticatedUserCustomerResolver` automatically merges hashed `em`/`email` and `external_id` from the authenticated user unless `mix-pixel.identity.auto_resolve_authenticated_user` is `false`. Explicit `CustomerData` values always take precedence.
 
 ## Queues, Retries & Events
 
-- `config('mix-pixel.queue.enabled')` defaults to `false` (synchronous). Opt in globally or per call with `->queued()` / `->sync()`.
+- `config('mix-pixel.queue.enabled')` defaults to `false` (synchronous). Opt in globally or per call with `->queued()` / `->sync()`. When the resolved Laravel queue connection uses the `sync` driver, MixPixel runs `$driver->send()` directly instead of dispatching `SendServerConversionJob`.
 - `MixCode\MixPixel\Laravel\Jobs\SendServerConversionJob` serializes only `payloadData`, `driverValue`, `destinationName`, `tries`, and `backoffSeconds` (zero tokens or service instances).
 - Transient failures (HTTP `429`/5xx, connection timeouts, TikTok `40100`/`5xxxx`) throw `MixCode\MixPixel\Core\Exceptions\TransientDeliveryException` for bounded retry.
 - Permanent failures (HTTP 4xx except `429`, `InvalidConfiguration`, `Unsupported`) call `$this->fail()` without retrying.

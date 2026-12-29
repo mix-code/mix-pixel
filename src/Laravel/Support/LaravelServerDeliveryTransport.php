@@ -30,6 +30,10 @@ final class LaravelServerDeliveryTransport implements ServerDeliveryTransport
 
         $queueConfig = $this->configuration->queueConfig();
 
+        if ($this->configuration->isSyncQueueConnection($queueConfig['connection'])) {
+            return $driver->send($payload, $destination);
+        }
+
         $job = new SendServerConversionJob(
             payloadData: $payload->toArray(),
             driverValue: $destination->driver->value,

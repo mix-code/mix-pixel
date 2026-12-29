@@ -52,6 +52,7 @@ function registerDeferredStubBrowserDriver(Driver $driver): void
 }
 
 beforeEach(function () {
+    config()->set('mix-pixel.auto_page_view.enabled', false);
     config()->set('mix-pixel.drivers.facebook', [
         'enabled' => true,
         'default_destination' => 'default',

@@ -34,6 +34,7 @@ Config values in `config/mix-pixel.php` stay backed strings (`config:cache`-safe
 | Queue override | `->queued()` or `->sync()` |
 | Custom driver extension | Implement `DriverContract` + `BrowserDriver`/`ServerDriver`, then `MixPixel::registerDriver($driver)` |
 | Blade layout components | `<x-mix-pixel::scripts />` in `<head>` and `<x-mix-pixel::events />` in `<body>` |
+| Opt out of auto `PageView` | `MixPixel::withoutAutoPageView()`, `MIX_PIXEL_AUTO_PAGE_VIEW=false`, or `drivers.*.auto_page_view = false` |
 | Restore middleware (explicit, `web` only) | `Route::middleware(['web', 'mix-pixel.restore-deferred'])` |
 
 For full Meta/TikTok event and source mappings, hashing rules, Test Events validation, queue retry behavior, and lifecycle events, read [`references/providers-and-mapping.md`](references/providers-and-mapping.md).

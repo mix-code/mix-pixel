@@ -11,7 +11,7 @@ Internal Facebook driver supporting Meta Pixel browser events (`fbevents.js`) an
   - `enabled` (`bool`)
   - `api_version` (default `'v23.0'`)
   - `base_url` (default `'https://graph.facebook.com'`)
-  - `auto_page_view` (`bool`, default `false`)
+  - `auto_page_view` (`bool`, default `true` — controls unified deduplicated `PageView`, not bare base-script calls)
   - `default_destination` (`string`)
   - `destinations.{name}.{pixel_id, access_token, test_events.{enabled, event_code}}`
 

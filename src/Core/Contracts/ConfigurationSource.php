@@ -2,6 +2,7 @@
 
 namespace MixCode\MixPixel\Core\Contracts;
 
+use MixCode\MixPixel\Core\Enums\DeliveryMethod;
 use MixCode\MixPixel\Core\Enums\Driver;
 
 interface ConfigurationSource
@@ -26,4 +27,11 @@ interface ConfigurationSource
      * @return array{timeout: int, connect_timeout: int}
      */
     public function httpConfig(): array;
+
+    public function isAutoPageViewEnabled(): bool;
+
+    /**
+     * @return list<DeliveryMethod>
+     */
+    public function autoPageViewDeliveryMethods(): array;
 }

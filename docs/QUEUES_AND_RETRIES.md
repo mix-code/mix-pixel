@@ -43,4 +43,5 @@ Opt-in queued server-side delivery via `SendServerConversionJob`, bounded retry/
 - `tests/Feature/QueuedServerDeliveryTest.php` - Sync default, global queue, per-event overrides, secret-free serialization, Event ID stability, transient retry exception, permanent `fail()`, and Laravel events.
 
 ## Notes
+- If the resolved Laravel queue connection uses the `sync` driver (e.g., `QUEUE_CONNECTION=sync`), `LaravelServerDeliveryTransport` executes `$driver->send()` directly instead of dispatching `SendServerConversionJob`, preventing uncaught `TransientDeliveryException` errors in web requests and returning the real `Delivered`/`Failed` status.
 - Persistent database outbox / delivery history is excluded from v1.0.0 and reserved for a separate approved proposal.

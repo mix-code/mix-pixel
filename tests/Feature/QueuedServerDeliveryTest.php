@@ -208,3 +208,38 @@ it('calls fail() without retrying on permanent HTTP 400 and 401 errors', functio
     Event::assertDispatched(ServerDeliveryFailed::class, fn (ServerDeliveryFailed $e): bool => ! $e->result->isTransient && $e->result->eventId === 'permanent-1');
     Event::assertNotDispatched(ServerDeliveryCompleted::class);
 })->with([400, 401]);
+
+it('falls back to direct sync delivery when the resolved queue connection uses the sync driver', function (?string $connection) {
+    config()->set('queue.default', 'sync');
+    config()->set('queue.connections.sync', ['driver' => 'sync']);
+    config()->set('mix-pixel.queue.enabled', true);
+    config()->set('mix-pixel.queue.connection', $connection);
+
+    Queue::fake();
+    Http::fakeSequence('https://graph.facebook.com/v23.0/FB-Q-1/events')
+        ->push(['events_received' => 1], 200)
+        ->push(['error' => ['code' => 2, 'message' => 'Temporary outage']], 500);
+
+    $delivered = MixPixel::track(ConversionEvent::Purchase, value: 100.0, currency: 'USD')
+        ->eventId('sync-conn-ok')
+        ->for(Driver::Facebook)
+        ->queued()
+        ->toServer()
+        ->dispatch();
+
+    $failed = MixPixel::track(ConversionEvent::Purchase, value: 100.0, currency: 'USD')
+        ->eventId('sync-conn-fail')
+        ->for(Driver::Facebook)
+        ->queued()
+        ->toServer()
+        ->dispatch();
+
+    expect($delivered->all()[0]->status)->toBe(DeliveryStatus::Delivered)
+        ->and($failed->all()[0]->status)->toBe(DeliveryStatus::Failed)
+        ->and($failed->all()[0]->isTransient)->toBeTrue();
+
+    Queue::assertNothingPushed();
+})->with([
+    'explicit sync connection' => ['sync'],
+    'default queue.default=sync' => [null],
+]);

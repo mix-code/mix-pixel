@@ -47,6 +47,16 @@ function makeConfigSource(array $defaults = [], array $drivers = [], bool $enabl
         {
             return ['timeout' => 10, 'connect_timeout' => 5];
         }
+
+        public function isAutoPageViewEnabled(): bool
+        {
+            return true;
+        }
+
+        public function autoPageViewDeliveryMethods(): array
+        {
+            return [DeliveryMethod::Browser, DeliveryMethod::Server];
+        }
     };
 }
 

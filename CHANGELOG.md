@@ -2,6 +2,17 @@
 
 All notable changes to `mix-pixel` will be documented in this file.
 
+## v1.2.0 - 2026-12-30
+
+### Added
+- Opt-out automatic `PageView` enabled by default (`MIX_PIXEL_AUTO_PAGE_VIEW=true`) dispatching a single `ConversionEvent::PageView` during `<x-mix-pixel::events />` with a shared `event_id` across Browser and Server (Meta CAPI + TikTok Events API). Opt out globally, per driver (`drivers.*.auto_page_view`), or per request via `MixPixel::withoutAutoPageView()` / `withAutoPageView()`. Automatically skips when `ConversionEvent::PageView` was already manually tracked in the same request.
+- Automatic authenticated user identity enrichment (`AuthenticatedUserCustomerResolver`, `CustomerDataResolver`, `CustomerData::mergeDefaults()`), filling missing `email` (`em`/`email`) and `externalId` (`external_id`) from the authenticated Laravel user by default (opt out via `MIX_PIXEL_AUTO_IDENTIFY_USER=false`). Explicit `CustomerData` fields always take precedence, and deferred browser flash storage continues to strip `customer` to `null`.
+- Automatic fallback to direct synchronous delivery in `LaravelServerDeliveryTransport` when the resolved Laravel queue connection uses the `sync` driver, preventing uncaught `TransientDeliveryException` errors in web requests and returning real `Delivered`/`Failed` outcomes.
+- `tests/Feature/AutoPageViewAndAuthIdentityTest.php` and sync queue fallback tests in `tests/Feature/QueuedServerDeliveryTest.php`.
+
+### Changed
+- Removed bare un-deduplicated `fbq('track', 'PageView');` and `ttq.instance(...).page();` calls from browser base scripts; base scripts now strictly initialize pixels.
+
 ## v1.1.0 - 2026-12-30
 
 ### Added

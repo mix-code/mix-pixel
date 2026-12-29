@@ -20,6 +20,7 @@ use function Pest\Laravel\get;
 
 beforeEach(function () {
     config()->set('mix-pixel.enabled', true);
+    config()->set('mix-pixel.auto_page_view.enabled', false);
     config()->set('mix-pixel.defaults', [
         'drivers' => [Driver::Facebook->value, Driver::TikTok->value],
         'delivery' => [DeliveryMethod::Browser->value, DeliveryMethod::Server->value],

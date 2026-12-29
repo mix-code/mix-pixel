@@ -2,6 +2,7 @@
 
 namespace MixCode\MixPixel;
 
+use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Contracts\Bus\Dispatcher as BusDispatcher;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Events\Dispatcher as EventDispatcher;
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\Blade;
 use MixCode\MixPixel\Commands\DiagnoseCommand;
 use MixCode\MixPixel\Core\Contracts\ConfigurationSource;
 use MixCode\MixPixel\Core\Contracts\ConversionTracker;
+use MixCode\MixPixel\Core\Contracts\CustomerDataResolver;
 use MixCode\MixPixel\Core\Contracts\DeferredEventStore;
 use MixCode\MixPixel\Core\Contracts\DriverRegistry;
 use MixCode\MixPixel\Core\Contracts\EventIdGenerator;
@@ -44,6 +46,7 @@ use MixCode\MixPixel\Laravel\Events\ConversionDispatched;
 use MixCode\MixPixel\Laravel\Events\ServerDeliveryCompleted;
 use MixCode\MixPixel\Laravel\Events\ServerDeliveryFailed;
 use MixCode\MixPixel\Laravel\Middleware\RestoreDeferredConversions;
+use MixCode\MixPixel\Laravel\Support\AuthenticatedUserCustomerResolver;
 use MixCode\MixPixel\Laravel\Support\BrowserScriptRenderer;
 use MixCode\MixPixel\Laravel\Support\ConfigRepositoryAdapter;
 use MixCode\MixPixel\Laravel\Support\LaravelServerDeliveryTransport;
@@ -78,6 +81,11 @@ class MixPixelServiceProvider extends PackageServiceProvider
         $this->app->singleton(EventIdGenerator::class, UuidEventIdGenerator::class);
         $this->app->singleton(IdentityHasher::class);
         $this->app->singleton(DriverRegistry::class, InMemoryDriverRegistry::class);
+
+        $this->app->singleton(CustomerDataResolver::class, static fn (Application $app): CustomerDataResolver => new AuthenticatedUserCustomerResolver(
+            auth: $app->make(AuthFactory::class),
+            configuration: $app->make(ConfigRepositoryAdapter::class),
+        ));
 
         $this->app->singleton(FacebookDriver::class, static function (Application $app): FacebookDriver {
             $eventMapper = new FacebookEventMapper;
@@ -164,6 +172,11 @@ class MixPixelServiceProvider extends PackageServiceProvider
             registry: $app->make(DriverRegistry::class),
             destinations: $app->make(DestinationResolver::class),
             collector: $app->make(BrowserEventCollector::class),
+            defaultsResolver: $app->make(DefaultsResolver::class),
+            dispatcher: $app->make(CoreDispatcher::class),
+            eventIdGenerator: $app->make(EventIdGenerator::class),
+            customerResolver: $app->make(CustomerDataResolver::class),
+            container: $app,
         ));
 
         $this->app->scoped(MixPixel::class, static fn (Application $app): MixPixel => new MixPixel(
@@ -173,6 +186,7 @@ class MixPixelServiceProvider extends PackageServiceProvider
             browserCollector: $app->make(BrowserEventCollector::class),
             scriptRenderer: $app->make(BrowserScriptRenderer::class),
             eventIdGenerator: $app->make(EventIdGenerator::class),
+            customerResolver: $app->make(CustomerDataResolver::class),
         ));
 
         $this->app->alias(MixPixel::class, ConversionTracker::class);

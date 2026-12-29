@@ -4,6 +4,7 @@ namespace MixCode\MixPixel\Laravel\Support;
 
 use Illuminate\Contracts\Config\Repository;
 use MixCode\MixPixel\Core\Contracts\ConfigurationSource;
+use MixCode\MixPixel\Core\Enums\DeliveryMethod;
 use MixCode\MixPixel\Core\Enums\Driver;
 
 final class ConfigRepositoryAdapter implements ConfigurationSource
@@ -40,6 +41,17 @@ final class ConfigRepositoryAdapter implements ConfigurationSource
     public function isQueueEnabled(): bool
     {
         return (bool) $this->config->get('mix-pixel.queue.enabled', false);
+    }
+
+    public function isSyncQueueConnection(?string $connection = null): bool
+    {
+        $resolvedConnection = $connection ?? $this->config->get('queue.default', 'sync');
+
+        if (! is_string($resolvedConnection) || trim($resolvedConnection) === '') {
+            return true;
+        }
+
+        return $this->config->get("queue.connections.{$resolvedConnection}.driver") === 'sync';
     }
 
     /**
@@ -102,5 +114,56 @@ final class ConfigRepositoryAdapter implements ConfigurationSource
     public function deferredMaxEvents(): int
     {
         return max(1, (int) $this->config->get('mix-pixel.deferred.max_events', 50));
+    }
+
+    public function isAutoPageViewEnabled(): bool
+    {
+        return (bool) $this->config->get('mix-pixel.auto_page_view.enabled', true);
+    }
+
+    /**
+     * @return list<DeliveryMethod>
+     */
+    public function autoPageViewDeliveryMethods(): array
+    {
+        $raw = $this->config->get('mix-pixel.auto_page_view.delivery', [
+            DeliveryMethod::Browser->value,
+            DeliveryMethod::Server->value,
+        ]);
+
+        if (! is_array($raw)) {
+            return [DeliveryMethod::Browser, DeliveryMethod::Server];
+        }
+
+        $methods = [];
+
+        foreach ($raw as $entry) {
+            $method = match (true) {
+                $entry instanceof DeliveryMethod => $entry,
+                is_string($entry) => DeliveryMethod::tryFrom($entry),
+                default => null,
+            };
+
+            if ($method !== null && ! in_array($method, $methods, true)) {
+                $methods[] = $method;
+            }
+        }
+
+        return $methods;
+    }
+
+    /**
+     * @return array{auto_resolve_authenticated_user: bool, guard: string|null, email_attribute: string}
+     */
+    public function identityConfig(): array
+    {
+        $guard = $this->config->get('mix-pixel.identity.guard');
+        $emailAttribute = $this->config->get('mix-pixel.identity.email_attribute', 'email');
+
+        return [
+            'auto_resolve_authenticated_user' => (bool) $this->config->get('mix-pixel.identity.auto_resolve_authenticated_user', true),
+            'guard' => is_string($guard) && trim($guard) !== '' ? trim($guard) : null,
+            'email_attribute' => is_string($emailAttribute) && trim($emailAttribute) !== '' ? trim($emailAttribute) : 'email',
+        ];
     }
 }
