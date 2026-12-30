@@ -2,6 +2,11 @@
 
 All notable changes to `mix-pixel` will be documented in this file.
 
+## v1.3.1 - 2026-12-30
+
+### Documentation
+- Clarified `CustomerData` request-context parameters (`clientIpAddress`, `clientUserAgent`, `fbp`, `fbc`, `ttp`, `ttclid`) with auto-fetch source tables and manual override examples in `README.md`, `docs/IDENTITY_AND_PRIVACY.md`, and `resources/boost/skills/mix-pixel-development/references/providers-and-mapping.md`.
+
 ## v1.3.0 - 2026-12-30
 
 ### Added

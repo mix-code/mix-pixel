@@ -33,7 +33,40 @@ Describes how `mix-code/mix-pixel` represents customer identity fields, handles 
 - `tests/Unit/Core/ValueObjectsTest.php` - Verifies `IdentityHash` validation and `CustomerData::redactedSummary()`.
 - `tests/Unit/Core/ConversionPayloadSerializationTest.php` - Verifies `forDeferredBrowser()` strips `customer` PII without mutating the original payload.
 
+## Request Context Parameters (Auto-Fetched vs Manual Override)
+
+When `mix-pixel.identity.auto_resolve_request_context` is `true` (default), `AuthenticatedUserCustomerResolver` populates these fields from the current HTTP request automatically. Pass them explicitly in `CustomerData` only to override a value or when tracking outside an HTTP request (webhooks, jobs, commands):
+
+| `CustomerData` Parameter | Auto-Fetched From | Meta (`user_data`) | TikTok (`user`) |
+| --- | --- | --- | --- |
+| `clientIpAddress` | `request()->ip()` | `client_ip_address` | `ip` |
+| `clientUserAgent` | `request()->userAgent()` | `client_user_agent` | `user_agent` |
+| `fbp` | `request()->cookie('_fbp')` | `fbp` | — |
+| `fbc` | `request()->cookie('_fbc')` | `fbc` | — |
+| `ttp` | `request()->cookie('_ttp')` | — | `ttp` |
+| `ttclid` | `request()->query('ttclid')` | — | `ttclid` |
+
+```php
+use MixCode\MixPixel\Core\Data\CustomerData;
+use MixCode\MixPixel\Core\Enums\ConversionEvent;
+use MixCode\MixPixel\Facades\MixPixel;
+
+MixPixel::track(ConversionEvent::Purchase, value: 1200.00, currency: 'EGP')
+    ->customer(new CustomerData(
+        email: $order->email,
+        phone: $order->phone,
+        clientIpAddress: request()->ip(),
+        clientUserAgent: request()->userAgent(),
+        fbp: request()->cookie('_fbp'),
+        fbc: request()->cookie('_fbc'),
+        ttp: request()->cookie('_ttp'),
+        ttclid: request()->query('ttclid'),
+    ))
+    ->dispatch();
+```
+
 ## Notes
+- Changed in v1.3.0: Added automatic request-context resolution (`clientIpAddress`, `clientUserAgent`, `_fbp`, `_fbc`, `_ttp`, `ttclid`) and documented explicit `CustomerData` overrides.
 - When `mix-pixel.identity.auto_resolve_authenticated_user` is enabled (default `true`), `AuthenticatedUserCustomerResolver` automatically fills missing `email` (`em`/`email`) and `externalId` (`external_id`) from the authenticated Laravel user.
 - When `mix-pixel.identity.auto_resolve_request_context` is enabled (default `true`), `AuthenticatedUserCustomerResolver` also automatically fills missing `clientIpAddress`, `clientUserAgent`, `fbp` (`_fbp` cookie), `fbc` (`_fbc` cookie), `ttp` (`_ttp` cookie), and `ttclid` (`ttclid` query param) from the current request. Explicit `CustomerData` values always take precedence, and deferred browser flash storage continues to strip `customer` to `null`.
 - Never log raw email, phone, names, addresses, access tokens, or full identity payloads.

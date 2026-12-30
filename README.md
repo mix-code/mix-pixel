@@ -445,6 +445,40 @@ MixPixel::track(ConversionEvent::Purchase, value: 1200.00, currency: 'EGP')
 - Access tokens are sent only in HTTP headers, never placed in URLs, never printed by `mix-pixel:diagnose`, and redacted from error messages.
 - Hashing does not automatically make personal data anonymous; the host application remains responsible for consent, lawful basis, and privacy compliance.
 
+### `CustomerData` & Request Context (Auto-Fetched vs Manual Override)
+
+During HTTP requests, MixPixel **automatically** populates the authenticated user's `email` / `externalId` (when `MIX_PIXEL_AUTO_IDENTIFY_USER=true`, default) and all 6 request-context fields (when `MIX_PIXEL_AUTO_REQUEST_CONTEXT=true`, default). You only need to pass them manually when overriding a value or tracking outside an HTTP request (webhooks, queued listeners, console commands):
+
+| `CustomerData` Parameter | Auto-Fetched From | Meta (`user_data`) | TikTok (`user`) | Hashed? |
+| --- | --- | --- | --- | --- |
+| `clientIpAddress` | `request()->ip()` | `client_ip_address` | `ip` | No (plaintext) |
+| `clientUserAgent` | `request()->userAgent()` | `client_user_agent` | `user_agent` | No (plaintext) |
+| `fbp` | `request()->cookie('_fbp')` | `fbp` | — | No (plaintext) |
+| `fbc` | `request()->cookie('_fbc')` | `fbc` | — | No (plaintext) |
+| `ttp` | `request()->cookie('_ttp')` | — | `ttp` | No (plaintext) |
+| `ttclid` | `request()->query('ttclid')` | — | `ttclid` | No (plaintext) |
+
+Explicit values passed to `CustomerData` always win; any omitted (`null`) fields are still auto-filled from the current request and authenticated user:
+
+```php
+use MixCode\MixPixel\Core\Data\CustomerData;
+use MixCode\MixPixel\Core\Enums\ConversionEvent;
+use MixCode\MixPixel\Facades\MixPixel;
+
+MixPixel::track(ConversionEvent::Purchase, value: 1200.00, currency: 'EGP')
+    ->customer(new CustomerData(
+        email: $order->email,
+        phone: $order->phone,
+        clientIpAddress: request()->ip(),
+        clientUserAgent: request()->userAgent(),
+        fbp: request()->cookie('_fbp'),
+        fbc: request()->cookie('_fbc'),
+        ttp: request()->cookie('_ttp'),
+        ttclid: request()->query('ttclid'),
+    ))
+    ->dispatch();
+```
+
 ---
 
 ## Extending with Custom Drivers
